@@ -74,8 +74,7 @@ export default function PredictorPage() {
                 <li key={college.id} className="rounded bg-slate-50 p-3 text-sm">
                   <p className="font-medium">{college.name}</p>
                   <p className="text-slate-600">
-                    {college.location} | Fees Rs {college.fees.toLocaleString("en-IN")} | Rating{" "}
-                    {college.rating}
+                    {college.location} | Fees {college.feesRange || "N/A"} | Rating {college.rating}
                   </p>
                 </li>
               ))

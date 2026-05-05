@@ -2,30 +2,46 @@
 
 import { useEffect, useState } from "react";
 import { CollegeCard } from "@/components/college-card";
+import { CollegeFilters } from "@/components/college-filters";
 import { CompareBar } from "@/components/compare-bar";
-import { fetchColleges } from "@/lib/api";
+import { fetchCollegeFacets, fetchColleges } from "@/lib/api";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { CollegeListItem } from "@/types/college";
-
-const LOCATIONS = ["New Delhi", "Chennai", "Vellore", "Pilani", "Lucknow", "Puducherry", "Manipal"];
+import { useSaved } from "@/context/saved-context";
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
-  const [minFees, setMinFees] = useState("");
   const [maxFees, setMaxFees] = useState("");
+  const [minRating, setMinRating] = useState("");
+  const [interest, setInterest] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [data, setData] = useState<CollegeListItem[]>([]);
   const [total, setTotal] = useState(0);
+  const [locations, setLocations] = useState<string[]>([]);
+  const [interests, setInterests] = useState<string[]>([]);
+  const { saved } = useSaved();
   const limit = 10;
 
   const debouncedSearch = useDebouncedValue(search, 500);
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, location, minFees, maxFees]);
+  }, [debouncedSearch, location, maxFees, minRating, interest]);
+
+  useEffect(() => {
+    fetchCollegeFacets()
+      .then((facets) => {
+        setLocations(facets.locations ?? []);
+        setInterests(facets.interests ?? []);
+      })
+      .catch(() => {
+        setLocations([]);
+        setInterests([]);
+      });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -37,8 +53,9 @@ export default function HomePage() {
       limit,
       search: debouncedSearch || undefined,
       location: location || undefined,
-      minFees: minFees || undefined,
-      maxFees: maxFees || undefined
+      maxFees: maxFees || undefined,
+      minRating: minRating || undefined,
+      interest: interest || undefined
     })
       .then((res) => {
         if (!active) return;
@@ -57,7 +74,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [page, debouncedSearch, location, minFees, maxFees]);
+  }, [page, debouncedSearch, location, maxFees, minRating, interest]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -70,40 +87,18 @@ export default function HomePage() {
         </p>
       </div>
 
-      <div className="grid gap-3 rounded-lg border bg-white p-4 md:grid-cols-4">
-        <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search college name"
-          className="rounded border px-3 py-2 text-sm"
-        />
-        <select
-          value={location}
-          onChange={(event) => setLocation(event.target.value)}
-          className="rounded border px-3 py-2 text-sm"
-        >
-          <option value="">All locations</option>
-          {LOCATIONS.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-        <input
-          value={minFees}
-          onChange={(event) => setMinFees(event.target.value)}
-          type="number"
-          placeholder="Min fees"
-          className="rounded border px-3 py-2 text-sm"
-        />
-        <input
-          value={maxFees}
-          onChange={(event) => setMaxFees(event.target.value)}
-          type="number"
-          placeholder="Max fees"
-          className="rounded border px-3 py-2 text-sm"
-        />
-      </div>
+      <CollegeFilters
+        value={{ search, location, maxFees, minRating, interest }}
+        locations={locations}
+        interests={interests}
+        onChange={(next) => {
+          setSearch(next.search);
+          setLocation(next.location);
+          setMaxFees(next.maxFees);
+          setMinRating(next.minRating);
+          setInterest(next.interest);
+        }}
+      />
 
       {loading ? (
         <p className="text-sm text-slate-600">Loading colleges...</p>
@@ -142,6 +137,15 @@ export default function HomePage() {
           </button>
         </div>
       </div>
+
+      {saved.length ? (
+        <div className="rounded-lg border bg-white p-4">
+          <p className="text-sm font-medium text-slate-900">Saved Colleges ({saved.length})</p>
+          <p className="mt-1 text-sm text-slate-600">
+            {saved.map((college) => college.name).join(", ")}
+          </p>
+        </div>
+      ) : null}
 
       <CompareBar />
     </section>

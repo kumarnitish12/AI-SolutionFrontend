@@ -1,12 +1,17 @@
-export interface CollegeListItem {
+export interface College {
   id: number;
   name: string;
   location: string;
-  fees: number;
+  feesRange: string;
   rating: number;
+  ranking: string;
+  examsAccepted: string[];
+  placementPercentage: number | null;
 }
 
-export interface CollegeDetail extends CollegeListItem {
+export interface CollegeListItem extends College {}
+
+export interface CollegeDetail extends College {
   overview: string;
   courses: Array<{
     id: number;

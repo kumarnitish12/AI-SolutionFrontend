@@ -13,9 +13,9 @@ export default function ComparePage() {
       id: number;
       name: string;
       location: string;
-      fees: number;
+      feesRange: string;
       rating: number;
-      placement_percentage: number | null;
+      placementPercentage: number | null;
     }>
   >([]);
   const [loading, setLoading] = useState(false);
@@ -119,7 +119,7 @@ export default function ComparePage() {
                 <td className="py-2 pr-4 font-medium">Fees</td>
                 {rows.map((college) => (
                   <td key={college.id} className="py-2 pr-4">
-                    Rs {college.fees.toLocaleString("en-IN")}
+                    {college.feesRange || "N/A"}
                   </td>
                 ))}
               </tr>
@@ -127,7 +127,7 @@ export default function ComparePage() {
                 <td className="py-2 pr-4 font-medium">Placement %</td>
                 {rows.map((college) => (
                   <td key={college.id} className="py-2 pr-4">
-                    {college.placement_percentage ?? "N/A"}
+                    {college.placementPercentage ?? "N/A"}
                   </td>
                 ))}
               </tr>

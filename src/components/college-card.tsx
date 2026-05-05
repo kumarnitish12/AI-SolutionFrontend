@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CollegeListItem } from "@/types/college";
 import { useCompare } from "@/context/compare-context";
+import { SaveCollegeButton } from "@/components/save-college-button";
 
 export function CollegeCard({ college }: { college: CollegeListItem }) {
   const { toggleCollege, isSelected, selected } = useCompare();
@@ -22,10 +23,11 @@ export function CollegeCard({ college }: { college: CollegeListItem }) {
       </div>
 
       <div className="mt-4 space-y-2 text-sm text-slate-700">
-        <p>Annual Fees: Rs {college.fees.toLocaleString("en-IN")}</p>
+        <p>Fees: {college.feesRange || "N/A"}</p>
+        <p>Placement: {college.placementPercentage === null ? "N/A" : `${college.placementPercentage}%`}</p>
       </div>
 
-      <div className="mt-5 flex gap-3">
+      <div className="mt-5 flex flex-wrap gap-3">
         <Link
           href={`/college/${college.id}`}
           className="rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white"
@@ -40,6 +42,7 @@ export function CollegeCard({ college }: { college: CollegeListItem }) {
         >
           {selectedState ? "Remove from Compare" : "Add to Compare"}
         </button>
+        <SaveCollegeButton college={college} />
       </div>
     </div>
   );

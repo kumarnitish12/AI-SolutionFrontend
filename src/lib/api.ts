@@ -8,7 +8,12 @@ export interface CollegeListResponse {
   page: number;
   limit: number;
 }
-console.log("BASE URL:", API_BASE_URL);
+
+export interface CollegeFacetsResponse {
+  locations: string[];
+  interests: string[];
+}
+
 export async function fetchColleges(params: Record<string, string | number | undefined>) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -34,6 +39,14 @@ export async function fetchCollegeById(id: string) {
     throw new Error("Unable to fetch college details");
   }
   return (await response.json()) as CollegeDetail;
+}
+
+export async function fetchCollegeFacets() {
+  const response = await fetch(`${API_BASE_URL}/colleges/facets`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error("Unable to fetch filter facets");
+  }
+  return (await response.json()) as CollegeFacetsResponse;
 }
 
 export async function predictColleges(payload: { exam: "JEE" | "NEET"; rank: number }) {
@@ -66,9 +79,9 @@ export async function compareColleges(collegeIds: number[]) {
       id: number;
       name: string;
       location: string;
-      fees: number;
+      feesRange: string;
       rating: number;
-      placement_percentage: number | null;
+      placementPercentage: number | null;
     }>;
   };
 }
